@@ -24,7 +24,13 @@ def create_app(config_class=Config):
 
     @login_manager.user_loader
     def load_user(user_id):
-        return User.query.get(int(user_id))
+        try:
+            identity = int(user_id)
+        except (TypeError, ValueError):
+            return None
+        if not 0 < identity <= 2**63 - 1:
+            return None
+        return db.session.get(User, identity)
 
     from .admin.routes import admin_bp
     from .auth.routes import auth_bp
