@@ -1,0 +1,57 @@
+import unittest
+from types import SimpleNamespace
+
+from app.payments.verification import checkout_session_matches_payment
+
+
+class CheckoutSessionVerificationTests(unittest.TestCase):
+    def setUp(self):
+        self.payment = SimpleNamespace(
+            provider="stripe",
+            amount=1500,
+            currency="usd",
+            order_id=42,
+            order=SimpleNamespace(order_number="JOA-ABC123"),
+        )
+        self.session = {
+            "payment_status": "paid",
+            "amount_total": 1500,
+            "currency": "usd",
+            "metadata": {"order_id": "42", "order_number": "JOA-ABC123"},
+        }
+
+    def test_accepts_a_paid_session_matching_amount_currency_and_order(self):
+        self.assertTrue(checkout_session_matches_payment(self.payment, self.session))
+
+    def test_rejects_an_amount_mismatch(self):
+        session = {**self.session, "amount_total": 1499}
+        self.assertFalse(checkout_session_matches_payment(self.payment, session))
+
+    def test_rejects_a_currency_mismatch(self):
+        session = {**self.session, "currency": "eur"}
+        self.assertFalse(checkout_session_matches_payment(self.payment, session))
+
+    def test_rejects_unpaid_or_processing_sessions(self):
+        session = {**self.session, "payment_status": "unpaid"}
+        self.assertFalse(checkout_session_matches_payment(self.payment, session))
+
+    def test_rejects_order_metadata_mismatch(self):
+        session = {
+            **self.session,
+            "metadata": {"order_id": "43", "order_number": "JOA-OTHER"},
+        }
+        self.assertFalse(checkout_session_matches_payment(self.payment, session))
+
+    def test_rejects_missing_order_or_malformed_metadata(self):
+        payment = SimpleNamespace(**{**vars(self.payment), "order": None})
+        self.assertFalse(checkout_session_matches_payment(payment, self.session))
+        session = {**self.session, "metadata": None}
+        self.assertFalse(checkout_session_matches_payment(self.payment, session))
+
+    def test_rejects_non_stripe_payment_providers(self):
+        payment = SimpleNamespace(**{**vars(self.payment), "provider": "manual"})
+        self.assertFalse(checkout_session_matches_payment(payment, self.session))
+
+
+if __name__ == "__main__":
+    unittest.main()
