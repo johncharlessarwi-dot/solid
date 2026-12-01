@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.utils import resolve_upload_directory
+from flask import Flask
+
+from app.utils import allowed_file, resolve_upload_directory
 
 
 class UploadPathTests(unittest.TestCase):
@@ -27,7 +29,7 @@ class UploadPathTests(unittest.TestCase):
 class UploadPathRegression_10 (unittest.TestCase):
     def test_path(self):
         with tempfile.TemporaryDirectory() as root:
-            with self.assertRaises(ValueError): resolve_upload_directory(root, 'orders/\x00evil')
+            with self.assertRaises(ValueError): resolve_upload_directory(root, 'orders/\\x00evil')
 
 
 class UploadPathRegression_11 (unittest.TestCase):
@@ -51,7 +53,7 @@ class UploadPathRegression_13 (unittest.TestCase):
 class UploadPathRegression_14 (unittest.TestCase):
     def test_path(self):
         with tempfile.TemporaryDirectory() as root:
-            with self.assertRaises(ValueError): resolve_upload_directory(root, r'orders\..\escape')
+            with self.assertRaises(ValueError): resolve_upload_directory(root, r'orders\\..\\escape')
 
 
 class UploadPathRegression_15 (unittest.TestCase):
@@ -70,3 +72,31 @@ class UploadPathRegression_17 (unittest.TestCase):
     def test_path(self):
         with tempfile.TemporaryDirectory() as root:
             self.assertEqual(resolve_upload_directory(root, 'orders/2026/order_1').name, 'order_1')
+
+
+class AllowedUploadFilenameTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.app.config["ALLOWED_EXTENSIONS"] = {"pdf", "docx", "jpg", "jpeg", "png", "zip"}
+
+    def test_accepts_allowed_extensions_case_insensitively(self):
+        with self.app.app_context():
+            for filename in ("report.pdf", "Photo.JPG", "archive.zip", "folder/contract.docx"):
+                with self.subTest(filename=filename):
+                    self.assertTrue(allowed_file(filename))
+
+    def test_rejects_missing_or_empty_basenames_and_extensions(self):
+        with self.app.app_context():
+            for filename in ("", "report", ".pdf", "folder/.pdf", "report.", "   .pdf", "report.exe"):
+                with self.subTest(filename=filename):
+                    self.assertFalse(allowed_file(filename))
+
+    def test_rejects_non_string_and_nul_containing_filenames(self):
+        with self.app.app_context():
+            for filename in (None, 123, b"report.pdf", "report\\x00.pdf"):
+                with self.subTest(filename=filename):
+                    self.assertFalse(allowed_file(filename))
+
+
+if __name__ == "__main__":
+    unittest.main()
