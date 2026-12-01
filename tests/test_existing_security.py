@@ -53,3 +53,9 @@ class HmacRegression_49(unittest.TestCase):
         import hashlib
         sig = hmac.new(b'secret', b'original', hashlib.sha256).hexdigest()
         self.assertFalse(verify_hmac_signature(b'changed', sig, 'secret'))
+
+    def test_accepts_uppercase_hex_signature(self):
+        import hmac
+        import hashlib
+        signature = hmac.new(b'test-secret', b'payload', hashlib.sha256).hexdigest().upper()
+        self.assertTrue(verify_hmac_signature(b'payload', signature, 'test-secret'))
