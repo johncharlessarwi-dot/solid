@@ -5,6 +5,7 @@ from flask import Flask
 from config import Config
 from .extensions import csrf, db, login_manager, migrate
 from .models import User
+from .auth.session_identity import parse_session_user_id
 
 
 def create_app(config_class=Config):
@@ -24,11 +25,8 @@ def create_app(config_class=Config):
 
     @login_manager.user_loader
     def load_user(user_id):
-        try:
-            identity = int(user_id)
-        except (TypeError, ValueError):
-            return None
-        if not 0 < identity <= 2**63 - 1:
+        identity = parse_session_user_id(user_id)
+        if identity is None:
             return None
         return db.session.get(User, identity)
 
