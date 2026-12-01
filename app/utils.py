@@ -18,7 +18,15 @@ ORDER_STATUSES = [
 
 
 def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in current_app.config["ALLOWED_EXTENSIONS"]
+    """Return whether a supplied filename has a safe, allowed extension."""
+    if not isinstance(filename, str) or not filename or "\x00" in filename:
+        return False
+
+    basename = filename.replace("\\", "/").rsplit("/", 1)[-1]
+    stem, separator, extension = basename.rpartition(".")
+    if not separator or not extension or not stem.strip(" ."):
+        return False
+    return extension.lower() in current_app.config["ALLOWED_EXTENSIONS"]
 
 
 def resolve_upload_directory(root, subfolder):
