@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 
 from app.extensions import csrf, db
 from app.models import Notification, Order, Payment
+from .verification import checkout_session_matches_payment
 
 payments_bp = Blueprint("payments", __name__)
 
@@ -69,7 +70,14 @@ def stripe_webhook():
     if event["type"] == "checkout.session.completed":
         session = event["data"]["object"]
         payment = Payment.query.filter_by(transaction_reference=session["id"]).first()
-        if payment:
+        if payment and payment.status == "pending":
+            if not checkout_session_matches_payment(payment, session):
+                current_app.logger.warning(
+                    "Stripe checkout session did not match pending payment %s",
+                    payment.id,
+                )
+                return jsonify({"received": True})
+
             payment.status = "paid"
             if payment.order:
                 payment.order.status = "under_review"
