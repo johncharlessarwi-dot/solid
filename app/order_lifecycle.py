@@ -18,3 +18,16 @@ def validate_order_transition(current, target):
     if target not in TRANSITIONS[current]:
         raise ValueError("Order status transition is not allowed")
     return target
+
+
+def apply_order_status_transition(order, target):
+    """Apply an allowed transition while permitting note-only edits to keep status."""
+    if order is None:
+        raise ValueError("Order is required")
+    current = getattr(order, "status", None)
+    if not isinstance(current, str) or not isinstance(target, str):
+        raise ValueError("Unknown order status")
+    if target == current:
+        return current
+    order.status = validate_order_transition(current, target)
+    return order.status
