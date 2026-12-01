@@ -24,7 +24,10 @@
         <button class="rounded border px-3 py-2 text-sm dark:border-zinc-700" @click="dark = !dark; localStorage.theme = dark ? 'dark' : 'light'">Mode</button>
         {% if current_user.is_authenticated %}
           <a class="btn-secondary" href="{{ url_for('dashboard.index') }}">Dashboard</a>
-          <a class="btn-primary" href="{{ url_for('auth.logout') }}">Logout</a>
+          <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn-primary" type="submit">Logout</button>
+          </form>
         {% else %}
           <a class="btn-secondary" href="{{ url_for('auth.login') }}">Login</a>
           <a class="btn-primary" href="{{ url_for('auth.register') }}">Register</a>
