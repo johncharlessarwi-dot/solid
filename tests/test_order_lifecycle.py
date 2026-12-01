@@ -16,6 +16,12 @@ class OrderLifecycleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_order_transition("pending", "completed")
 
+    def test_rejects_unhashable_or_non_string_status_values(self):
+        for current, target in (([], "completed"), ("pending", []), ({}, "completed"), ("pending", {}), (None, "completed")):
+            with self.subTest(current=current, target=target):
+                with self.assertRaises(ValueError):
+                    validate_order_transition(current, target)
+
 
 class LifecycleRegression_36(unittest.TestCase):
     def test_case(self):
