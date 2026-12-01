@@ -1,6 +1,7 @@
 import unittest
+from types import SimpleNamespace
 
-from app.order_lifecycle import validate_order_transition
+from app.order_lifecycle import apply_order_status_transition, validate_order_transition
 
 
 class OrderLifecycleTests(unittest.TestCase):
@@ -56,3 +57,27 @@ class LifecycleRegression_41(unittest.TestCase):
 class LifecycleRegression_42(unittest.TestCase):
     def test_case(self):
         self.assertEqual(validate_order_transition('in_progress', 'waiting_documents'), 'waiting_documents')
+
+
+class ApplyOrderStatusTransitionTests(unittest.TestCase):
+    def test_applies_allowed_transition_to_order(self):
+        order = SimpleNamespace(status="pending")
+        self.assertEqual(apply_order_status_transition(order, "under_review"), "under_review")
+        self.assertEqual(order.status, "under_review")
+
+    def test_allows_note_only_updates_without_changing_status(self):
+        order = SimpleNamespace(status="under_review")
+        self.assertEqual(apply_order_status_transition(order, "under_review"), "under_review")
+        self.assertEqual(order.status, "under_review")
+
+    def test_rejects_disallowed_transition_without_mutating_order(self):
+        order = SimpleNamespace(status="pending")
+        with self.assertRaises(ValueError):
+            apply_order_status_transition(order, "completed")
+        self.assertEqual(order.status, "pending")
+
+    def test_rejects_missing_order_and_non_string_target(self):
+        with self.assertRaises(ValueError):
+            apply_order_status_transition(None, "pending")
+        with self.assertRaises(ValueError):
+            apply_order_status_transition(SimpleNamespace(status="pending"), [])
