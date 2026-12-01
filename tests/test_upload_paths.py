@@ -29,7 +29,7 @@ class UploadPathTests(unittest.TestCase):
 class UploadPathRegression_10 (unittest.TestCase):
     def test_path(self):
         with tempfile.TemporaryDirectory() as root:
-            with self.assertRaises(ValueError): resolve_upload_directory(root, 'orders/\\x00evil')
+            with self.assertRaises(ValueError): resolve_upload_directory(root, 'orders/\x00evil')
 
 
 class UploadPathRegression_11 (unittest.TestCase):
@@ -93,7 +93,7 @@ class AllowedUploadFilenameTests(unittest.TestCase):
 
     def test_rejects_non_string_and_nul_containing_filenames(self):
         with self.app.app_context():
-            for filename in (None, 123, b"report.pdf", "report\\x00.pdf"):
+            for filename in (None, 123, b"report.pdf", "report\x00.pdf"):
                 with self.subTest(filename=filename):
                     self.assertFalse(allowed_file(filename))
 
