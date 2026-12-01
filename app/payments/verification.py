@@ -25,13 +25,17 @@ def checkout_session_matches_payment(payment, session):
 
     currency = session.get("currency")
     expected_currency = getattr(payment, "currency", "")
+    if not all(
+        isinstance(value, str) and len(value) == 3 and value.isascii() and value.isalpha()
+        for value in (currency, expected_currency)
+    ):
+        return False
 
     return (
         getattr(payment, "provider", None) == "stripe"
         and session.get("payment_status") == "paid"
         and amount_total == expected_amount
-        and isinstance(currency, str)
-        and currency.lower() == str(expected_currency).lower()
+        and currency.lower() == expected_currency.lower()
         and str(metadata.get("order_id", "")) == str(getattr(payment, "order_id", ""))
         and order is not None
         and metadata.get("order_number") == getattr(order, "order_number", None)

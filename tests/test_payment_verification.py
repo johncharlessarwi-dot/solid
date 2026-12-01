@@ -53,10 +53,6 @@ class CheckoutSessionVerificationTests(unittest.TestCase):
         self.assertFalse(checkout_session_matches_payment(payment, self.session))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_rejects_non_integer_or_boolean_amounts(self):
         for amount in (True, 1500.0, "1500"):
             with self.subTest(amount=amount):
@@ -68,3 +64,19 @@ if __name__ == "__main__":
             with self.subTest(amount=amount):
                 payment = SimpleNamespace(**{**vars(self.payment), "amount": amount})
                 self.assertFalse(checkout_session_matches_payment(payment, self.session))
+
+    def test_rejects_malformed_session_currency_values(self):
+        for currency in (None, 1, "", "usd ", "us1", "üsd"):
+            with self.subTest(currency=currency):
+                session = {**self.session, "currency": currency}
+                self.assertFalse(checkout_session_matches_payment(self.payment, session))
+
+    def test_rejects_malformed_expected_payment_currency_values(self):
+        for currency in (None, 1, "", "usd "):
+            with self.subTest(currency=currency):
+                payment = SimpleNamespace(**{**vars(self.payment), "currency": currency})
+                self.assertFalse(checkout_session_matches_payment(payment, self.session))
+
+
+if __name__ == "__main__":
+    unittest.main()
