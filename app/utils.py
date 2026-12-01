@@ -22,8 +22,9 @@ def allowed_file(filename):
     if not isinstance(filename, str) or not filename or "\x00" in filename:
         return False
 
-    stem, separator, extension = filename.rpartition(".")
-    if not separator or not extension or not stem.strip(" ./\\"):
+    basename = filename.replace("\\", "/").rsplit("/", 1)[-1]
+    stem, separator, extension = basename.rpartition(".")
+    if not separator or not extension or not stem.strip(" ."):
         return False
     return extension.lower() in current_app.config["ALLOWED_EXTENSIONS"]
 
