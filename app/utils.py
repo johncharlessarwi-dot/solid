@@ -64,7 +64,8 @@ def verify_hmac_signature(raw_body, signature, secret):
     if len(signature) != 64 or any(char not in "0123456789abcdefABCDEF" for char in signature):
         return False
     digest = hmac.new(secret.encode("utf-8"), raw_body, sha256).hexdigest()
-    return hmac.compare_digest(digest, signature)
+    # Hexadecimal signatures are case-insensitive; compare canonical lowercase text.
+    return hmac.compare_digest(digest, signature.lower())
 
 
 def audit(db, AuditLog, actor, action, entity_type=None, entity_id=None, metadata=None):
