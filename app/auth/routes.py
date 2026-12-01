@@ -5,6 +5,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 from app.extensions import db
 from app.models import User
 from .forms import ChangePasswordForm, ForgotPasswordForm, LoginForm, ProfileForm, RegisterForm
+from .redirects import safe_local_redirect
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -40,7 +41,7 @@ def login():
             login_user(user)
             next_url = request.args.get("next", "")
             parsed = urlsplit(next_url)
-            destination = next_url if next_url.startswith("/") and not next_url.startswith("//") and not parsed.netloc and not parsed.scheme else url_for("dashboard.index")
+            destination = safe_local_redirect(next_url) or url_for("dashboard.index")
             return redirect(destination)
         flash("Invalid email or password.", "danger")
     return render_template("auth/login.html", form=form)
