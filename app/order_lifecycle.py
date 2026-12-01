@@ -11,6 +11,8 @@ TRANSITIONS = {
 
 
 def validate_order_transition(current, target):
+    if not isinstance(current, str) or not isinstance(target, str):
+        raise ValueError("Unknown order status")
     if current not in TRANSITIONS or target not in TRANSITIONS:
         raise ValueError("Unknown order status")
     if target not in TRANSITIONS[current]:
