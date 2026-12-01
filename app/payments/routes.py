@@ -41,7 +41,7 @@ def stripe_checkout(order_number):
                     "quantity": 1,
                 }
             ],
-            metadata={"order_id": order.id, "order_number": order.order_number},
+            metadata={"order_id": str(order.id), "order_number": order.order_number},
             success_url=current_app.config["BASE_URL"] + url_for("orders.detail", order_number=order.order_number),
             cancel_url=current_app.config["BASE_URL"] + url_for("orders.detail", order_number=order.order_number),
         )
