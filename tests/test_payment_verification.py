@@ -55,3 +55,16 @@ class CheckoutSessionVerificationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_rejects_non_integer_or_boolean_amounts(self):
+        for amount in (True, 1500.0, "1500"):
+            with self.subTest(amount=amount):
+                session = {**self.session, "amount_total": amount}
+                self.assertFalse(checkout_session_matches_payment(self.payment, session))
+
+    def test_rejects_invalid_expected_payment_amount_types(self):
+        for amount in (True, 1500.0):
+            with self.subTest(amount=amount):
+                payment = SimpleNamespace(**{**vars(self.payment), "amount": amount})
+                self.assertFalse(checkout_session_matches_payment(payment, self.session))
