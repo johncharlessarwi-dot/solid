@@ -7,6 +7,7 @@ from flask_login import current_user
 from app.decorators import roles_required
 from app.extensions import db
 from app.models import Category, FileAsset, Order, Payment, Service, User
+from app.order_lifecycle import apply_order_status_transition
 from app.utils import save_upload
 from .forms import CategoryForm, OrderStatusForm, ServiceForm, UserRoleForm
 
@@ -104,7 +105,12 @@ def edit_order(order_number):
     order = Order.query.filter_by(order_number=order_number).first_or_404()
     form = OrderStatusForm(obj=order)
     if form.validate_on_submit():
-        order.status = form.status.data
+        try:
+            apply_order_status_transition(order, form.status.data)
+        except ValueError:
+            form.status.errors.append("This order status transition is not allowed.")
+            return render_template("admin/edit_order.html", order=order, form=form), 422
+
         order.admin_notes = form.admin_notes.data
         upload = form.result_file.data
         if upload and upload.filename:
