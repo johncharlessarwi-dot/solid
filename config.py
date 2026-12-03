@@ -22,11 +22,27 @@ def validate_secret_key(secret_key, environment):
             )
     return secret_key
 
+def secure_cookie_settings(environment):
+    """Return cookie transport settings appropriate for the deployment environment."""
+    normalized_environment = environment.strip().lower() if isinstance(environment, str) else ""
+    secure = normalized_environment in {"production", "prod"}
+    return {
+        "SESSION_COOKIE_SECURE": secure,
+        "REMEMBER_COOKIE_SECURE": secure,
+    }
+
 
 class Config:
     APP_NAME = os.getenv("APP_NAME", "JOHN ONLINE SERVICES & APPLICATIONS")
     APP_ENV = os.getenv("APP_ENV", os.getenv("FLASK_ENV", "development"))
     SECRET_KEY = validate_secret_key(os.getenv("SECRET_KEY", "dev-change-me"), APP_ENV)
+    COOKIE_SECURITY = secure_cookie_settings(APP_ENV)
+    SESSION_COOKIE_SECURE = COOKIE_SECURITY["SESSION_COOKIE_SECURE"]
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_SECURE = COOKIE_SECURITY["REMEMBER_COOKIE_SECURE"]
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
     SQLALCHEMY_DATABASE_URI = os.getenv(
         "DATABASE_URL", f"sqlite:///{BASE_DIR / 'instance' / 'john_online_services.db'}"
     )
