@@ -14,7 +14,7 @@ def validate_secret_key(secret_key, environment):
     if normalized_environment in {"production", "prod"}:
         if (
             not isinstance(secret_key, str)
-            or len(secret_key) < 32
+            or len(secret_key.strip()) < 32
             or secret_key.strip().lower() in {"", "dev-change-me", "change-me", "secret"}
         ):
             raise RuntimeError(
