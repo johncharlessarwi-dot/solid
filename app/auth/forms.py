@@ -43,6 +43,6 @@ class ChangePasswordForm(FlaskForm):
 
 class ProfileForm(FlaskForm):
     name = StringField("Full name", validators=[DataRequired(), Length(max=120)])
-    phone = StringField("Phone", validators=[Optional(), Length(max=40)])
+    phone = StringField("Phone", validators=[Optional(), Length(max=40), validate_tanzania_mobile])
     bio = TextAreaField("Notes", validators=[Optional(), Length(max=500)])
     submit = SubmitField("Save profile")
