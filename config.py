@@ -8,9 +8,25 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent
 
 
+def validate_secret_key(secret_key, environment):
+    """Reject known development keys and short secrets in production."""
+    normalized_environment = environment.strip().lower() if isinstance(environment, str) else ""
+    if normalized_environment in {"production", "prod"}:
+        if (
+            not isinstance(secret_key, str)
+            or len(secret_key) < 32
+            or secret_key.strip().lower() in {"", "dev-change-me", "change-me", "secret"}
+        ):
+            raise RuntimeError(
+                "Production requires a strong SECRET_KEY of at least 32 characters."
+            )
+    return secret_key
+
+
 class Config:
     APP_NAME = os.getenv("APP_NAME", "JOHN ONLINE SERVICES & APPLICATIONS")
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-change-me")
+    APP_ENV = os.getenv("APP_ENV", os.getenv("FLASK_ENV", "development"))
+    SECRET_KEY = validate_secret_key(os.getenv("SECRET_KEY", "dev-change-me"), APP_ENV)
     SQLALCHEMY_DATABASE_URI = os.getenv(
         "DATABASE_URL", f"sqlite:///{BASE_DIR / 'instance' / 'john_online_services.db'}"
     )
