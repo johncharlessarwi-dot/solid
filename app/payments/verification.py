@@ -40,3 +40,12 @@ def checkout_session_matches_payment(payment, session):
         and order is not None
         and metadata.get("order_number") == getattr(order, "order_number", None)
     )
+
+
+def is_successful_checkout_event(event_type, session):
+    """Recognize paid Checkout events, including delayed payment completion."""
+    return (
+        event_type in {"checkout.session.completed", "checkout.session.async_payment_succeeded"}
+        and isinstance(session, Mapping)
+        and session.get("payment_status") == "paid"
+    )
