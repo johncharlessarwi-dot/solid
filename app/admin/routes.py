@@ -1,10 +1,11 @@
 from sqlalchemy import func
 from werkzeug.utils import secure_filename
 
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, url_for
 from flask_login import current_user
 
 from app.decorators import roles_required
+from app.admin.authorization import can_manage_user_role
 from app.extensions import db
 from app.models import Category, FileAsset, Order, Payment, Service, User
 from app.order_lifecycle import apply_order_status_transition
@@ -44,6 +45,8 @@ def edit_user(user_id):
     user = User.query.get_or_404(user_id)
     form = UserRoleForm(obj=user)
     if form.validate_on_submit():
+        if not can_manage_user_role(current_user.role, user.role, form.role.data):
+            abort(403)
         user.role = form.role.data
         user.is_active = form.is_active.data
         db.session.commit()
