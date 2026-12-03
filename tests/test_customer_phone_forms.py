@@ -12,13 +12,13 @@ class CustomerPhoneFormTests(unittest.TestCase):
 
     def test_profile_form_normalizes_local_tanzanian_mobile(self):
         with self.app.test_request_context("/"):
-            form = ProfileForm(data={"name": "John Sarwi", "phone": "0698 170 989"})
+            form = ProfileForm(formdata=None, data={"name": "John Sarwi", "phone": "0698 170 989"})
             self.assertTrue(form.validate())
             self.assertEqual(form.phone.data, "+255698170989")
 
     def test_registration_form_normalizes_country_code_mobile(self):
         with self.app.test_request_context("/"):
-            form = RegisterForm(data={
+            form = RegisterForm(formdata=None, data={
                 "name": "John Sarwi",
                 "email": "john@example.com",
                 "phone": "+255-698-170-989",
@@ -30,13 +30,13 @@ class CustomerPhoneFormTests(unittest.TestCase):
 
     def test_rejects_invalid_tanzanian_mobile_when_provided(self):
         with self.app.test_request_context("/"):
-            form = ProfileForm(data={"name": "John Sarwi", "phone": "12345"})
+            form = ProfileForm(formdata=None, data={"name": "John Sarwi", "phone": "12345"})
             self.assertFalse(form.validate())
             self.assertTrue(form.phone.errors)
 
     def test_keeps_phone_optional(self):
         with self.app.test_request_context("/"):
-            form = ProfileForm(data={"name": "John Sarwi", "phone": ""})
+            form = ProfileForm(formdata=None, data={"name": "John Sarwi", "phone": ""})
             self.assertTrue(form.validate())
             self.assertEqual(form.phone.data, "")
 
