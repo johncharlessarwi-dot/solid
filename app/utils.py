@@ -86,3 +86,10 @@ def audit(db, AuditLog, actor, action, entity_type=None, entity_id=None, metadat
             meta=metadata or {},
         )
     )
+
+
+def secure_private_download(response):
+    """Prevent private customer documents from being cached or MIME-sniffed."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
