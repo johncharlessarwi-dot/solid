@@ -3,7 +3,7 @@ from flask_login import current_user, login_required
 
 from app.extensions import db
 from app.models import FileAsset, Order, Service
-from app.utils import save_upload
+from app.utils import save_upload, secure_private_download
 from .forms import OrderForm
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/orders")
@@ -57,4 +57,5 @@ def download_file(file_id):
     allowed = order.customer_id == current_user.id or current_user.has_role("super_admin", "admin", "service_officer", "accountant")
     if not allowed:
         abort(403)
-    return send_file(file_asset.file_path, as_attachment=True, download_name=file_asset.original_filename)
+    response = send_file(file_asset.file_path, as_attachment=True, download_name=file_asset.original_filename)
+    return secure_private_download(response)
