@@ -13,7 +13,7 @@ class CustomerPhoneFormTests(unittest.TestCase):
 
     def test_profile_form_normalizes_local_tanzanian_mobile(self):
         with self.app.test_request_context("/"):
-            form = ProfileForm(formdata=MultiDict({"name": "John Sarwi", "phone": "0698 170 989"})
+            form = ProfileForm(formdata=MultiDict({"name": "John Sarwi", "phone": "0698 170 989"}))
             self.assertTrue(form.validate())
             self.assertEqual(form.phone.data, "+255698170989")
 
@@ -25,19 +25,19 @@ class CustomerPhoneFormTests(unittest.TestCase):
                 "phone": "+255-698-170-989",
                 "password": "a-strong-test-password",
                 "confirm_password": "a-strong-test-password",
-            })
+            }))
             self.assertTrue(form.validate())
             self.assertEqual(form.phone.data, "+255698170989")
 
     def test_rejects_invalid_tanzanian_mobile_when_provided(self):
         with self.app.test_request_context("/"):
-            form = ProfileForm(formdata=MultiDict({"name": "John Sarwi", "phone": "12345"})
+            form = ProfileForm(formdata=MultiDict({"name": "John Sarwi", "phone": "12345"}))
             self.assertFalse(form.validate())
             self.assertTrue(form.phone.errors)
 
     def test_keeps_phone_optional(self):
         with self.app.test_request_context("/"):
-            form = ProfileForm(formdata=MultiDict({"name": "John Sarwi", "phone": ""})
+            form = ProfileForm(formdata=MultiDict({"name": "John Sarwi", "phone": ""}))
             self.assertTrue(form.validate())
             self.assertEqual(form.phone.data, "")
 
