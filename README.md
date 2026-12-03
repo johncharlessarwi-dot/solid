@@ -268,12 +268,13 @@ Edit `.env` and configure the required values according to the application's set
 Example configuration:
 
 ```env
-SECRET_KEY=replace-with-a-long-random-secret
+APP_ENV=development  # Set to production on the deployment environment
+SECRET_KEY=replace-with-a-long-random-secret-of-at-least-32-characters
 DATABASE_URL=sqlite:///app.db
 
 STRIPE_SECRET_KEY=sk_test_replace_me
 STRIPE_WEBHOOK_SECRET=whsec_replace_me
-STRIPE_MIN_TZS=1500
+STRIPE_MIN_USD=50
 ```
 
 These variable names are examples; verify that they match the names expected by your application code. Never commit real credentials or production secrets.
@@ -331,7 +332,7 @@ Security is a core part of building a reliable digital marketplace.
 
 ### Production deployment checklist
 
-- [ ] Configure a strong, unique `SECRET_KEY`.
+- [ ] Set `APP_ENV=production` (or `FLASK_ENV=production`) and configure a unique `SECRET_KEY` with at least 32 non-whitespace characters. The application refuses known placeholders and weak keys in production.
 - [ ] Replace test payment credentials with approved live credentials only when ready.
 - [ ] Configure the production database and apply reviewed migrations.
 - [ ] Store customer uploads outside public static directories.
