@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from app.payments.verification import checkout_session_matches_payment
+from app.payments.verification import checkout_session_matches_payment, is_successful_checkout_event
 
 
 class CheckoutSessionVerificationTests(unittest.TestCase):
@@ -19,6 +19,19 @@ class CheckoutSessionVerificationTests(unittest.TestCase):
             "currency": "usd",
             "metadata": {"order_id": "42", "order_number": "JOA-ABC123"},
         }
+
+
+    def test_accepts_paid_delayed_checkout_success_event(self):
+        self.assertTrue(is_successful_checkout_event("checkout.session.async_payment_succeeded", self.session))
+
+    def test_accepts_paid_standard_checkout_completion_event(self):
+        self.assertTrue(is_successful_checkout_event("checkout.session.completed", self.session))
+
+    def test_rejects_unpaid_completion_and_failed_async_events(self):
+        unpaid = {**self.session, "payment_status": "unpaid"}
+        self.assertFalse(is_successful_checkout_event("checkout.session.completed", unpaid))
+        self.assertFalse(is_successful_checkout_event("checkout.session.async_payment_succeeded", unpaid))
+        self.assertFalse(is_successful_checkout_event("checkout.session.async_payment_failed", self.session))
 
     def test_accepts_a_paid_session_matching_amount_currency_and_order(self):
         self.assertTrue(checkout_session_matches_payment(self.payment, self.session))
