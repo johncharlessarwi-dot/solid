@@ -5,7 +5,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, url_for
 from flask_login import current_user
 
 from app.decorators import roles_required
-from app.admin.authorization import can_manage_user_role
+from app.admin.authorization import can_manage_user_role, would_remove_last_active_super_admin
 from app.extensions import db
 from app.models import Category, FileAsset, Order, Payment, Service, User
 from app.order_lifecycle import apply_order_status_transition
@@ -47,6 +47,12 @@ def edit_user(user_id):
     if form.validate_on_submit():
         if not can_manage_user_role(current_user.role, user.role, form.role.data):
             abort(403)
+        active_super_admin_count = User.query.filter_by(role="super_admin", is_active=True).count()
+        if would_remove_last_active_super_admin(
+            user.role, user.is_active, form.role.data, form.is_active.data, active_super_admin_count
+        ):
+            flash("At least one active super admin must remain.", "danger")
+            return render_template("admin/edit_user.html", form=form, user=user), 409
         user.role = form.role.data
         user.is_active = form.is_active.data
         db.session.commit()
