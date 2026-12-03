@@ -4,7 +4,7 @@ from flask_login import current_user, login_required
 
 from app.extensions import csrf, db
 from app.models import Notification, Order, Payment
-from .verification import checkout_session_matches_payment
+from .verification import checkout_session_matches_payment, is_successful_checkout_event
 
 payments_bp = Blueprint("payments", __name__)
 
@@ -67,8 +67,8 @@ def stripe_webhook():
         event = stripe.Webhook.construct_event(payload, sig_header, secret)
     except Exception:
         abort(400)
-    if event["type"] == "checkout.session.completed":
-        session = event["data"]["object"]
+    session = event["data"]["object"] if event["type"].startswith("checkout.session.") else None
+    if is_successful_checkout_event(event["type"], session):
         payment = Payment.query.filter_by(transaction_reference=session["id"]).first()
         if payment and payment.status == "pending":
             if not checkout_session_matches_payment(payment, session):
