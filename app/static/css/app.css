@@ -31,3 +31,6 @@ a { transition: color .15s ease, background-color .15s ease, border-color .15s e
 
 /* form polish: form clarity and disabled-state feedback */
 :where(input,select,textarea){min-height:44px} :where(input,select,textarea)::placeholder{color:#64748b;opacity:1} :where(button:disabled){opacity:.55;cursor:not-allowed} .table-wrap{max-width:100%;overflow-x:auto}
+
+/* Typography rhythm and content wrapping */
+:where(h1,h2,h3){text-wrap:balance}:where(p,li){text-wrap:pretty} :where(pre,code){overflow-wrap:anywhere;max-width:100%}
