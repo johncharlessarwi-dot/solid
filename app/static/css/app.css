@@ -13,3 +13,18 @@ a { transition: color .15s ease, background-color .15s ease, border-color .15s e
 .table td { padding:.75rem; border-bottom:1px solid #e2e8f0; vertical-align:top; }
 .dark .table th,.dark .table td { border-color:#27272a; }
 .badge { display:inline-flex; border-radius:999px; padding:.2rem .55rem; background:#ccfbf1; color:#134e4a; font-size:.75rem; font-weight:800; text-transform:capitalize; }
+
+/* Dashboard usability: visible focus, touch targets and narrow-screen tables */
+:where(a,button,input,select,textarea,[role="button"]):focus-visible { outline: 3px solid #0f766e; outline-offset: 3px; }
+.btn-primary,.btn-secondary { min-height: 44px; }
+.field { min-height: 44px; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap .table { min-width: 620px; }
+.panel { box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
+@media (max-width: 640px) {
+  .panel { border-radius: .75rem; }
+  .btn-primary,.btn-secondary { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
