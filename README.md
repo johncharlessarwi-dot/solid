@@ -10,6 +10,8 @@
 
 # 🌐 JOHN ONLINE SERVICES & APPLICATIONS
 
+[![Proprietary License](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
+
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
