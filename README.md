@@ -18,7 +18,6 @@
 ![Flask](https://img.shields.io/badge/Flask-Powered-black?style=for-the-badge&logo=flask&logoColor=white)
 ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-Database-red?style=for-the-badge&logo=databricks&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-Payments-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
-![License](https://img.shields.io/badge/License-Add_Your_License-blue?style=for-the-badge)
 
 ### 🚀 Your Gateway to Smarter Digital Services
 
